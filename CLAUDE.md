@@ -14,8 +14,10 @@ npm run migrate             # applies db/migrations/*.sql in filename order, onc
 npm run dev:api             # :3001
 npm run dev:web             # :5177 (strictPort; 5173 is taken by another project)
 
-npm run sync -- --dry-run   # wiki sync, reports without writing. Needs LM Studio loaded
-npm run sync
+npm run sync -- --dry-run   # wiki sync, reports without writing
+npm run sync                # loads the model, syncs, unloads it (34 GB; never leave it resident)
+npm run sync -- --keep-model
+npm run sync:cli            # the bare CLI; needs a model already loaded in LM Studio
 npm run sync:login          # stores the sync password in the macOS keychain, once
 ```
 

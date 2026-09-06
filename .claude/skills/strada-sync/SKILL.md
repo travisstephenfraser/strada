@@ -28,15 +28,17 @@ npm run sync:login
 Stores the password in the macOS keychain after verifying it. Never ask Travis to paste
 a password into the chat, and never write one into `.env.local`.
 
-## Before running
+## The model's lifetime is the run
 
-LM Studio must be running with a model loaded, or the CLI stops rather than writing a
-degraded sync:
+`npm run sync` is `scripts/sync.sh`: it loads `gemma-4-31b-it-mlx`, runs the CLI, and
+unloads the model on exit, on success, failure, or Ctrl-C. The model is 34 GB resident and
+was once left loaded for hours after a sync; that is the failure the wrapper exists for.
 
-```bash
-~/.lmstudio/bin/lms ps        # is a model loaded?
-~/.lmstudio/bin/lms load gemma-4-31b-it-mlx --identifier strada-extract --yes
-```
+- LM Studio's server must be running (`~/.lmstudio/bin/lms server status`).
+- After every run, confirm: `~/.lmstudio/bin/lms ps` should say nothing is loaded. If a
+  model is still there, `~/.lmstudio/bin/lms unload --all` and say so.
+- `--keep-model` skips the unload. Only use it when Travis asks for it.
+- `npm run sync:cli` is the bare CLI with no load/unload; it stops if no model is loaded.
 
 ## Reading the report
 

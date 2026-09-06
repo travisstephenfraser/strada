@@ -772,7 +772,10 @@ npm run sync          # thereafter
 ```
 
 Needs `STRADA_VAULT_PATH`, `STRADA_API_URL` and `STRADA_SYNC_EMAIL` in `.env.local`
-(gitignored), and LM Studio running locally with a model loaded.
+(gitignored), and LM Studio's server running locally. `npm run sync` loads the model,
+runs the CLI, and unloads the model on the way out whether the run succeeded or not; at
+34 GB resident it is not something to leave loaded by accident. `npm run sync:cli` is the
+bare CLI for when a model is already loaded.
 
 **The password is not one of them.** It is a real account credential that can read and
 change every contact the account owns, so it is resolved from the macOS keychain first,
