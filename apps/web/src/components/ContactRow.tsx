@@ -174,8 +174,16 @@ export function ContactRow({
         </Button>
       </div>
 
+      {/*
+        The panel is recessed, not white.
+        Sharing --plate with the row above it made the expanded detail bleed into the
+        list: nothing marked where one person's record ended and the next row began.
+        --sunken is the token the rows already use for hover, so the expanded state
+        reads as the same surface pressed in rather than as a new colour, and it holds
+        in dark mode where --sunken sits below --plate too.
+      */}
       {open && (
-        <div className="grid gap-3 px-5 pb-4 pl-14">
+        <div className="grid gap-3 border-t border-[var(--hairline)] bg-[var(--sunken)] px-5 pt-3.5 pb-4 pl-14">
           {/* The wiki's account of the person, above the operator's own. Set in the
               same faint ink as the meta line, because it is reference material: it
               cannot be edited here, and it is refreshed wholesale by the next sync. */}
