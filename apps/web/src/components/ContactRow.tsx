@@ -46,6 +46,18 @@ export function ContactRow({
         )}
         style={{ height: SPINE_HEIGHT[contact.priority] }}
       />
+      {/*
+        The ghost's star is a static mark, not the button below: a phantom row is
+        aria-hidden decoration and must not be reachable. It exists so the empty state
+        teaches the star the way it already teaches the three spine lengths, and so the
+        gutter every row reserves is occupied rather than reading as a hanging indent.
+      */}
+      {ghost && contact.favorite && (
+        <Star
+          className="absolute top-3.5 left-5 size-4 fill-[var(--ghost)] text-[var(--ghost)] opacity-60"
+          aria-hidden="true"
+        />
+      )}
       <div className="flex items-baseline justify-between gap-3 pl-9">
         <span
           className={cn(
