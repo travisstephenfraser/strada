@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm test                    # 121 hermetic tests. No credentials, no network, no database
-npm run test:rls            # 22 live tests. Needs two real accounts; FAILS (never skips) if unset
+npm test                    # 163 hermetic tests. No credentials, no network, no database
+npm run test:rls            # 25 live tests. Needs two real accounts; FAILS (never skips) if unset
 npm run build               # workspaces, in order: shared -> web -> api
 npm run check:secrets       # run with the API's env loaded, or the value checks silently skip
 npm run migrate             # applies db/migrations/*.sql in filename order, once each
@@ -25,6 +25,7 @@ Run a single test file or case:
 
 ```bash
 npx vitest run packages/shared/tests/sync.test.ts
+npx vitest run apps/web/tests/summary.test.ts
 npx vitest run -t "refuses a changed wiki field"
 npx vitest run --config vitest.rls.config.mts tests/rls/wiki-layer.test.ts
 ```
@@ -43,7 +44,7 @@ apps/web        React 19 + Vite + TS + Tailwind v4   -> Vercel project A (static
 apps/api        Express 5 + TS (ESM)                 -> Vercel project B
 apps/sync       local-only wiki sync CLI             -> NEVER deployed
 packages/shared one Zod contract + the merge rule (pure, tested first)
-db/migrations   001 contacts + RLS · 002 wiki columns · 003 two-layer ownership
+db/migrations   001 contacts + RLS · 002 wiki columns · 003 two-layer ownership · 004 favorite
 ```
 
 Request path: browser → Express (CORS → JWT verify via JWKS → Zod) → Neon Data API
@@ -78,9 +79,12 @@ A contact linked to a wiki page has two halves with exactly one writer each:
 | Layer | Fields | Written by |
 |---|---|---|
 | Wiki | `name`, `company`, `role`, `met_where`, `bio` | sync, every run |
-| Operator | `notes`, `priority` | the app only |
+| Operator | `notes`, `priority`, `favorite` | the app only |
 
-`priority` is seeded on create and never re-asserted. A contact with no `wiki_slug` has no
+`priority` is seeded on create and never re-asserted. `favorite` (004) is not seeded at
+all: it is an act, not an attribute, so the column default is its birth state. Neither
+is in `WIKI_OWNED_FIELDS`, so sync structurally cannot write them and 003's trigger
+needs no change. A contact with no `wiki_slug` has no
 wiki layer and is fully editable — that is the path the assignment's CRUD requirements
 exercise, so regressions there matter.
 
@@ -130,8 +134,13 @@ schema cache is refreshed: PostgREST keeps naming the dropped column and Postgre
 `42703`. Use `neon data-api refresh-schema`; `notify pgrst, 'reload schema'` is not a
 reliable substitute. Order is **deploy code → migrate → refresh**.
 
+**An ADD is the reverse and still needs the refresh.** New code cannot read a column
+PostgREST has not cached, so an additive migration goes **migrate → refresh → deploy
+code**. Getting this backwards does not break the live site, it just makes the new
+feature 500 until someone refreshes.
+
 **Guards must be proven able to fail.** Both are, and the numbers are in the README:
-dropping the wiki trigger fails 6 of its 10 assertions; disabling RLS fails 8 of 12. When
+dropping the wiki trigger fails 6 of its 13 assertions; disabling RLS fails 8 of 12. When
 adding a guard, break it deliberately and confirm the suite goes red — a guard that works
 produces no event, so a passing suite is not evidence the test is attached to it. Assert
 on the *identity* of a rejection (sqlstate, message), not merely that one occurred: an

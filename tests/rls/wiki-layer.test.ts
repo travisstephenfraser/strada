@@ -177,6 +177,54 @@ describe("everything else still works", () => {
     const res = await patch(A.token, handRowId, { name: "Renamed", company: "New Co" });
     expect(res.ok, await res.clone().text()).toBe(true);
   });
+
+  /**
+   * Favorites are operator-layer (migration 004), so the trigger must let them
+   * through on a wiki-linked row. apps/api asserts this too, but against a mocked
+   * upstream — a mocked test of a trigger proves the mock works. This is the one that
+   * proves the trigger.
+   */
+  it("lets the operator star a wiki-linked contact", async () => {
+    const res = await patch(A.token, wikiRowId, { favorite: true });
+    expect(res.ok, await res.clone().text()).toBe(true);
+
+    const read = await data(A.token, `/contacts?id=eq.${wikiRowId}&select=favorite`);
+    const [row] = (await read.json()) as { favorite: boolean }[];
+    expect(row!.favorite).toBe(true);
+  });
+
+  it("lets the operator unstar one again", async () => {
+    // Asserted separately because `favorite: false` is the value a buggy edit form
+    // sends by accident, and "the write succeeded" would pass either way.
+    const res = await patch(A.token, wikiRowId, { favorite: false });
+    expect(res.ok, await res.clone().text()).toBe(true);
+
+    const read = await data(A.token, `/contacts?id=eq.${wikiRowId}&select=favorite`);
+    const [row] = (await read.json()) as { favorite: boolean }[];
+    expect(row!.favorite).toBe(false);
+  });
+
+  /**
+   * Compares against the values read a moment earlier, NOT against the literals the
+   * fixture was created with.
+   *
+   * The literal version of this test failed when the trigger was dropped — which means
+   * it was testing the trigger, not starring, and its name was a lie. It only passed
+   * because an earlier test in this file had been refused its write. That is the same
+   * order-dependence the README records for "B cannot read A's wiki linkage": a test
+   * made vacuous by a test that ran before it.
+   */
+  it("starring does not disturb the wiki layer underneath it", async () => {
+    const select = `/contacts?id=eq.${wikiRowId}&select=name,company,role,met_where,bio`;
+    type Layer = Record<string, string | null>;
+
+    const [before] = (await (await data(A.token, select)).json()) as Layer[];
+    const res = await patch(A.token, wikiRowId, { favorite: true });
+    expect(res.ok, await res.clone().text()).toBe(true);
+    const [after] = (await (await data(A.token, select)).json()) as Layer[];
+
+    expect(after).toEqual(before);
+  });
 });
 
 describe("the limit of this guarantee, stated rather than hidden", () => {

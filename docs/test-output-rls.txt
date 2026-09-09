@@ -15,29 +15,32 @@
 
  ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to name on a wiki-linked row 29ms
  ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to company on a wiki-linked row 29ms
- ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to role on a wiki-linked row 31ms
- ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to met_where on a wiki-linked row 30ms
- ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to bio on a wiki-linked row 98ms
+ ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to role on a wiki-linked row 29ms
+ ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to met_where on a wiki-linked row 28ms
+ ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > refuses a change to bio on a wiki-linked row 30ms
  ✓ tests/rls/wiki-layer.test.ts > the wiki layer is read-only to an ordinary write > leaves the value in place after a refusal 59ms
- ✓ tests/rls/wiki-layer.test.ts > everything else still works > allows an edit that restates wiki fields without changing them 30ms
- ✓ tests/rls/wiki-layer.test.ts > everything else still works > allows the operator's own layer to change freely 30ms
- ✓ tests/rls/wiki-layer.test.ts > everything else still works > leaves a hand-made contact fully editable 29ms
- ✓ tests/rls/wiki-layer.test.ts > the limit of this guarantee, stated rather than hidden > lets a caller who sets wiki_synced_at through: this is not a security boundary 61ms
- ✓ tests/rls/two-account.test.ts > User A's row, as seen by User A (positive control) > A can read the row A created 32ms
- ✓ tests/rls/two-account.test.ts > User B cannot SEE User A's contacts > B's unfiltered read of the whole table does not contain A's row 32ms
- ✓ tests/rls/two-account.test.ts > User B cannot SEE User A's contacts > B cannot read A's row even when asking for it by id 30ms
- ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's update of A's row affects nothing 61ms
- ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's delete of A's row removes nothing 126ms
- ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's unfiltered delete cannot reach A's rows 87ms
- ✓ tests/rls/two-account.test.ts > Ownership cannot be handed to another user (WITH CHECK) > A cannot create a row owned by B 32ms
- ✓ tests/rls/two-account.test.ts > Ownership cannot be handed to another user (WITH CHECK) > A cannot move their own row to B 76ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > allows an edit that restates wiki fields without changing them 29ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > allows the operator's own layer to change freely 86ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > leaves a hand-made contact fully editable 31ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > lets the operator star a wiki-linked contact 58ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > lets the operator unstar one again 58ms
+ ✓ tests/rls/wiki-layer.test.ts > everything else still works > starring does not disturb the wiki layer underneath it 88ms
+ ✓ tests/rls/wiki-layer.test.ts > the limit of this guarantee, stated rather than hidden > lets a caller who sets wiki_synced_at through: this is not a security boundary 64ms
+ ✓ tests/rls/two-account.test.ts > User A's row, as seen by User A (positive control) > A can read the row A created 29ms
+ ✓ tests/rls/two-account.test.ts > User B cannot SEE User A's contacts > B's unfiltered read of the whole table does not contain A's row 30ms
+ ✓ tests/rls/two-account.test.ts > User B cannot SEE User A's contacts > B cannot read A's row even when asking for it by id 29ms
+ ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's update of A's row affects nothing 119ms
+ ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's delete of A's row removes nothing 58ms
+ ✓ tests/rls/two-account.test.ts > User B cannot CHANGE User A's contacts > B's unfiltered delete cannot reach A's rows 86ms
+ ✓ tests/rls/two-account.test.ts > Ownership cannot be handed to another user (WITH CHECK) > A cannot create a row owned by B 29ms
+ ✓ tests/rls/two-account.test.ts > Ownership cannot be handed to another user (WITH CHECK) > A cannot move their own row to B 57ms
  ✓ tests/rls/two-account.test.ts > The wiki-sync columns do not weaken ownership > B cannot read A's wiki linkage 60ms
- ✓ tests/rls/two-account.test.ts > The wiki-sync columns do not weaken ownership > B cannot write A's wiki layer, sync stamp or not 62ms
- ✓ tests/rls/two-account.test.ts > An unauthenticated caller reaches nothing > the Data API refuses a request with no token 26ms
- ✓ tests/rls/two-account.test.ts > An unauthenticated caller reaches nothing > the Data API refuses a forged token 28ms
+ ✓ tests/rls/two-account.test.ts > The wiki-sync columns do not weaken ownership > B cannot write A's wiki layer, sync stamp or not 63ms
+ ✓ tests/rls/two-account.test.ts > An unauthenticated caller reaches nothing > the Data API refuses a request with no token 27ms
+ ✓ tests/rls/two-account.test.ts > An unauthenticated caller reaches nothing > the Data API refuses a forged token 27ms
 
  Test Files  2 passed (2)
-      Tests  22 passed (22)
-   Start at  08:23:07
-   Duration  2.16s (transform 14ms, setup 0ms, import 23ms, tests 2.00s, environment 0ms)
+      Tests  25 passed (25)
+   Start at  21:26:49
+   Duration  2.47s (transform 15ms, setup 0ms, import 24ms, tests 2.32s, environment 0ms)
 

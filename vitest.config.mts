@@ -15,6 +15,7 @@ export default defineConfig({
       "packages/shared/tests/**/*.test.ts",
       "apps/api/tests/**/*.test.ts",
       "apps/sync/tests/**/*.test.ts",
+      "apps/web/tests/**/*.test.ts",
     ],
     environment: "node",
   },

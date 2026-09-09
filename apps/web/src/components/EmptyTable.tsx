@@ -9,7 +9,8 @@ import { ContactRow } from "@/components/ContactRow";
  * So it does real work rather than saying "no contacts yet": three phantom rows dissolve
  * under the call to action, which shows what a populated table looks like — including
  * the brass spine at all three lengths, which is why the encoding needs no legend
- * anywhere in the app. The rows are aria-hidden, non-interactive, and never touch the
+ * anywhere in the app, and one filled star, which is the only place the star appears
+ * before you have anyone to give one to. The rows are aria-hidden, non-interactive, and never touch the
  * database, so they cannot contaminate a CRUD demo or the two-account privacy test.
  *
  * These names MUST NOT match any contact used in a demo or a screenshot. An earlier
@@ -30,6 +31,7 @@ const PHANTOMS: Contact[] = [
     bio: null,
     notes: null,
     priority: "high",
+    favorite: true,
     created_at: "",
     updated_at: "",
   },
@@ -43,6 +45,7 @@ const PHANTOMS: Contact[] = [
     bio: null,
     notes: null,
     priority: "medium",
+    favorite: false,
     created_at: "",
     updated_at: "",
   },
@@ -56,6 +59,7 @@ const PHANTOMS: Contact[] = [
     bio: null,
     notes: null,
     priority: "low",
+    favorite: false,
     created_at: "",
     updated_at: "",
   },

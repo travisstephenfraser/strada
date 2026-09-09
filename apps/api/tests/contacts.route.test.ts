@@ -55,8 +55,18 @@ const row = {
   met_where: null,
   notes: null,
   priority: "high",
+  favorite: false,
   created_at: "2026-09-01T00:00:00Z",
   updated_at: "2026-09-01T00:00:00Z",
+};
+
+/** The same person, but sourced from a wiki page, so half her columns are read-only. */
+const wikiRow = {
+  ...row,
+  company: "Anthropic",
+  bio: "Runs the evaluation group.",
+  wiki_slug: "priya-raman",
+  wiki_synced_at: "2026-09-02T00:00:00Z",
 };
 
 let upstream: ReturnType<typeof vi.fn>;
@@ -229,5 +239,48 @@ describe("upstream failures map to honest statuses", () => {
 
     expect(res.status).toBe(404);
     expect(JSON.stringify(res.body)).not.toMatch(/exist|owner|another user/i);
+  });
+});
+
+/**
+ * Favorites are operator-layer, and that is a structural fact rather than a rule the
+ * route consults: `changedWikiFields` iterates WIKI_OWNED_FIELDS, which does not and
+ * must not contain `favorite`. These tests exist so that moving the column into the
+ * wiki layer cannot happen quietly.
+ */
+describe("the wiki layer bounds what an edit may touch", () => {
+  it("lets the operator favorite a wiki-linked contact", async () => {
+    const res = await request(makeApp(upstreamReturning([wikiRow])))
+      .patch(`/api/contacts/${ROW_ID}`)
+      .set(AUTH)
+      .send({ favorite: true });
+
+    expect(res.status).toBe(200);
+  });
+
+  it("still refuses a real change to a wiki-owned field", async () => {
+    const res = await request(makeApp(upstreamReturning([wikiRow])))
+      .patch(`/api/contacts/${ROW_ID}`)
+      .set(AUTH)
+      .send({ company: "Somewhere Else" });
+
+    expect(res.status).toBe(403);
+    expect(res.body.fields).toHaveProperty("company");
+  });
+
+  it("allows an ordinary edit that restates wiki fields unchanged", async () => {
+    // The edit form submits every field. Comparing by presence rather than by value
+    // would turn every edit of a wiki-linked contact into a 403.
+    const res = await request(makeApp(upstreamReturning([wikiRow])))
+      .patch(`/api/contacts/${ROW_ID}`)
+      .set(AUTH)
+      .send({
+        name: wikiRow.name,
+        company: wikiRow.company,
+        notes: "Coffee in March.",
+        favorite: true,
+      });
+
+    expect(res.status).toBe(200);
   });
 });

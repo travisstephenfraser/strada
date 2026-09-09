@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Star } from "lucide-react";
 import type { Contact } from "@strada/shared";
 import { cn } from "@/lib/utils";
 import { SPINE_HEIGHT } from "@/lib/priority";
@@ -18,11 +19,13 @@ export function ContactRow({
   contact,
   onEdit,
   onRemove,
+  onToggleFavorite,
   ghost = false,
 }: {
   contact: Contact;
   onEdit?: (contact: Contact) => void;
   onRemove?: (contact: Contact) => void;
+  onToggleFavorite?: (contact: Contact) => void;
   /** Phantom row for the empty state. Never real data. */
   ghost?: boolean;
 }) {
@@ -43,7 +46,7 @@ export function ContactRow({
         )}
         style={{ height: SPINE_HEIGHT[contact.priority] }}
       />
-      <div className="flex items-baseline justify-between gap-3 pl-3">
+      <div className="flex items-baseline justify-between gap-3 pl-9">
         <span
           className={cn(
             "truncate font-serif text-[1.0625rem] leading-tight tracking-[-0.005em]",
@@ -81,7 +84,7 @@ export function ContactRow({
       {meta && (
         <p
           className={cn(
-            "pl-3 text-[0.8125rem] leading-relaxed",
+            "pl-9 text-[0.8125rem] leading-relaxed",
             ghost ? "text-[var(--ghost)]" : "text-[var(--ink-soft)]",
           )}
         >
@@ -113,6 +116,47 @@ export function ContactRow({
         {body}
       </button>
 
+      {/*
+        The star is STATE, not an action, so it breaks the hover rule the other two
+        controls follow: a set star stays lit at rest, because whether someone is
+        starred is information you read off the list rather than a thing you do to it.
+        An unset star appears on hover or focus, which keeps a list of twelve people
+        from becoming a column of twelve empty outlines.
+
+        It sits in the left gutter rather than the action corner because that corner is
+        occupied by Edit and Remove on hover — putting a control there that you can only
+        see when it is covered would be worse than not having it.
+      */}
+      {onToggleFavorite && (
+        <button
+          type="button"
+          aria-pressed={contact.favorite}
+          aria-label={
+            contact.favorite
+              ? `Unstar ${contact.name}`
+              : `Star ${contact.name}`
+          }
+          onClick={() => onToggleFavorite(contact)}
+          className={cn(
+            "absolute top-3.5 left-5 rounded p-0.5 transition-opacity duration-[140ms]",
+            "focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
+            contact.favorite
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
+          )}
+        >
+          <Star
+            className={cn(
+              "size-4 transition-colors duration-[140ms]",
+              contact.favorite
+                ? "fill-[var(--brass)] text-[var(--brass)]"
+                : "text-[var(--ink-faint)] hover:text-[var(--brass)]",
+            )}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+
       {/* Actions appear on hover for a pointer, and on expand for everyone else. */}
       <div
         className={cn(
@@ -131,7 +175,7 @@ export function ContactRow({
       </div>
 
       {open && (
-        <div className="grid gap-3 px-5 pb-4 pl-8">
+        <div className="grid gap-3 px-5 pb-4 pl-14">
           {/* The wiki's account of the person, above the operator's own. Set in the
               same faint ink as the meta line, because it is reference material: it
               cannot be edited here, and it is refreshed wholesale by the next sync. */}

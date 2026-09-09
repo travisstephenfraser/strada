@@ -32,7 +32,7 @@ export const WIKI_OWNED_FIELDS = [
  * must never clobber what a human wrote — it is now guaranteed by the schema rather
  * than by a rule sync has to remember to consult.
  */
-export const OPERATOR_OWNED_FIELDS = ["notes", "priority"] as const;
+export const OPERATOR_OWNED_FIELDS = ["notes", "priority", "favorite"] as const;
 
 /**
  * Operator-owned fields sync may set exactly once, when it first creates the row.
@@ -43,6 +43,14 @@ export const OPERATOR_OWNED_FIELDS = ["notes", "priority"] as const;
  * operator's, and a later run leaves it alone however far it has drifted.
  */
 export const SEEDED_ON_CREATE = ["priority"] as const;
+
+/*
+ * `favorite` is deliberately absent from that list. `priority` is seeded because a row
+ * has to be born with one and a first guess beats defaulting everyone alike. A star is
+ * not an attribute of a person that a page could report — it is something the operator
+ * did — so there is no first guess to make, and the column's `false` default is the
+ * right birth state. Adding it here would let a sync run hand out stars nobody gave.
+ */
 
 export type WikiOwnedField = (typeof WIKI_OWNED_FIELDS)[number];
 export type OperatorOwnedField = (typeof OPERATOR_OWNED_FIELDS)[number];

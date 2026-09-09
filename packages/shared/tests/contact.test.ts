@@ -97,6 +97,23 @@ describe("contactInputSchema — the validation contract", () => {
     }
   });
 
+  it("defaults favorite to false when a contact is created", () => {
+    const result = contactInputSchema.safeParse({ name: "Sam Osei" });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.favorite).toBe(false);
+  });
+
+  it("accepts an explicitly favorited contact", () => {
+    const result = contactInputSchema.safeParse({ name: "Sam Osei", favorite: true });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.favorite).toBe(true);
+  });
+
+  it.each(["yes", 1, "true", null])("rejects a non-boolean favorite %o", (favorite) => {
+    const result = contactInputSchema.safeParse({ name: "Sam Osei", favorite });
+    expect(result.success).toBe(false);
+  });
+
   it("drops unknown keys instead of passing them upstream", () => {
     const result = contactInputSchema.safeParse({
       name: "Sam Osei",
@@ -118,6 +135,29 @@ describe("contactPatchSchema", () => {
 
   it("still rejects a blank name on edit", () => {
     expect(contactPatchSchema.safeParse({ name: "  " }).success).toBe(false);
+  });
+
+  it("accepts favoriting as the only change", () => {
+    const result = contactPatchSchema.safeParse({ favorite: true });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).toEqual({ favorite: true });
+  });
+
+  /**
+   * The trap `priority` already documents in contact.ts, now with a second victim.
+   * A `.default()` survives `.partial()`, so if `favorite` carried its default in
+   * `contactFields` an empty patch would parse to `{ favorite: false }` — passing the
+   * "at least one field" check while quietly un-starring the row.
+   */
+  it("does not materialise favorite on an empty patch", () => {
+    const result = contactPatchSchema.safeParse({});
+    expect(result.success).toBe(false);
+  });
+
+  it("does not materialise favorite on an unrelated single-field edit", () => {
+    const result = contactPatchSchema.safeParse({ notes: "Coffee in March." });
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data).not.toHaveProperty("favorite");
   });
 });
 

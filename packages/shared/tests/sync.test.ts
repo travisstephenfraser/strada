@@ -21,6 +21,7 @@ function contact(over: Partial<Contact> = {}): Contact {
     bio: null,
     notes: null,
     priority: "medium",
+    favorite: false,
     created_at: "2026-09-01T00:00:00Z",
     updated_at: "2026-09-01T00:00:00Z",
     wiki_slug: null,
@@ -57,6 +58,19 @@ describe("the two layers are disjoint and complete", () => {
     const operator = new Set<string>(OPERATOR_OWNED_FIELDS);
     expect(SEEDED_ON_CREATE.filter((f) => !operator.has(f))).toEqual([]);
   });
+
+  it("puts favorite in the operator layer", () => {
+    expect(OPERATOR_OWNED_FIELDS).toContain("favorite");
+  });
+
+  /**
+   * `priority` is seeded because a row must be born with one. A star is different: it
+   * is an act, not an attribute, and a wiki page has no opinion about it. Seeding it
+   * would let a sync run hand out stars nobody gave.
+   */
+  it("does not seed favorite, unlike priority", () => {
+    expect(SEEDED_ON_CREATE).not.toContain("favorite");
+  });
 });
 
 describe("creating a contact from a wiki page", () => {
@@ -79,6 +93,17 @@ describe("creating a contact from a wiki page", () => {
     const out = mergeOne(record, null);
     if (out.kind !== "create") throw new Error("expected create");
     expect(out.values).not.toHaveProperty("notes");
+  });
+
+  it("never writes favorite, even when the wiki record carries one", () => {
+    // A hostile-ish record: the vault has no business starring anyone, so a stray
+    // `favorite` on the way in must not reach the row.
+    const out = mergeOne(
+      { ...record, favorite: true } as WikiRecord & { favorite: boolean },
+      null,
+    );
+    if (out.kind !== "create") throw new Error("expected create");
+    expect(out.values).not.toHaveProperty("favorite");
   });
 
   it("writes only wiki-owned fields, the seed, and the slug", () => {

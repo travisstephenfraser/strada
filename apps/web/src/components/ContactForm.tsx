@@ -4,45 +4,15 @@ import {
   fieldErrors,
   type Contact,
   type ContactInput,
-  type Priority,
 } from "@strada/shared";
 import { ApiError } from "@/lib/api";
+import { EMPTY_DRAFT, draftFrom, type Draft } from "@/lib/draft";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { PriorityPicker } from "@/components/ui/priority-picker";
-
-interface Draft {
-  name: string;
-  company: string;
-  role: string;
-  met_where: string;
-  notes: string;
-  priority: Priority;
-}
-
-const EMPTY: Draft = {
-  name: "",
-  company: "",
-  role: "",
-  met_where: "",
-  notes: "",
-  priority: "medium",
-};
-
-function draftFrom(contact: Contact | null): Draft {
-  if (!contact) return EMPTY;
-  return {
-    name: contact.name,
-    company: contact.company ?? "",
-    role: contact.role ?? "",
-    met_where: contact.met_where ?? "",
-    notes: contact.notes ?? "",
-    priority: contact.priority,
-  };
-}
 
 export function ContactForm({
   open,
@@ -56,7 +26,7 @@ export function ContactForm({
   editing: Contact | null;
   onSubmit: (input: ContactInput) => Promise<void>;
 }) {
-  const [draft, setDraft] = useState<Draft>(EMPTY);
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

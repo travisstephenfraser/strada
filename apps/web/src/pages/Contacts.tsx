@@ -5,10 +5,12 @@ import type { Contact, ContactInput } from "@strada/shared";
 import { authClient } from "@/lib/auth";
 import { ApiError, contactsApi } from "@/lib/api";
 import { applyView, readView, writeView, type View } from "@/lib/view";
+import { summarize } from "@/lib/summary";
 import { Button } from "@/components/ui/button";
 import { ContactForm } from "@/components/ContactForm";
 import { ContactRow } from "@/components/ContactRow";
 import { EmptyTable } from "@/components/EmptyTable";
+import { SummaryBand } from "@/components/SummaryBand";
 import { ViewControls } from "@/components/ViewControls";
 
 type LoadState =
@@ -45,15 +47,16 @@ export default function Contacts() {
   }, [load]);
 
   const contacts = state.status === "ready" ? state.contacts : [];
-  const visible = useMemo(() => applyView(contacts, view), [contacts, view]);
-  const highCount = contacts.filter((c) => c.priority === "high").length;
-  const wikiCount = contacts.filter((c) => c.wiki_slug).length;
-  const lastSynced = contacts
-    .map((c) => c.wiki_synced_at)
-    .filter((t): t is string => Boolean(t))
-    .toSorted()
-    .at(-1);
-  const isFiltered = view.q.trim() !== "" || view.priority !== "all";
+
+  // Both derived in one place from one source. The band counts `contacts` and only
+  // `shown` counts `visible`; deriving them apart is how the two quietly swap.
+  const { visible, summary } = useMemo(() => {
+    const shown = applyView(contacts, view);
+    return { visible: shown, summary: summarize(contacts, shown) };
+  }, [contacts, view]);
+
+  const isFiltered =
+    view.q.trim() !== "" || view.priority !== "all" || view.favorite;
 
   async function handleSubmit(input: ContactInput) {
     if (editing) {
@@ -67,6 +70,39 @@ export default function Contacts() {
       const created = await contactsApi.create(input);
       setState({ status: "ready", contacts: [created, ...contacts] });
       toast.success(`Added ${created.name}.`);
+    }
+  }
+
+  /**
+   * Starring is one click on a row, so it paints immediately and rolls back if the
+   * write fails. A round trip before the star fills would read as a broken control at
+   * exactly the moment the app feels most direct.
+   *
+   * Only `favorite` is sent. The edit dialog submits the whole contact; this does not,
+   * because a star must never carry a stale copy of the rest of the row with it.
+   */
+  async function toggleFavorite(target: Contact) {
+    const next = !target.favorite;
+    const paint = (value: boolean) =>
+      setState((s) =>
+        s.status === "ready"
+          ? {
+              status: "ready",
+              contacts: s.contacts.map((c) =>
+                c.id === target.id ? { ...c, favorite: value } : c,
+              ),
+            }
+          : s,
+      );
+
+    paint(next);
+    try {
+      await contactsApi.update(target.id, { favorite: next });
+    } catch (error) {
+      paint(target.favorite);
+      toast.error(
+        error instanceof ApiError ? error.message : "Could not save that star.",
+      );
     }
   }
 
@@ -98,6 +134,10 @@ export default function Contacts() {
                 met_where: deleted.met_where,
                 notes: deleted.notes,
                 priority: deleted.priority,
+                // Every operator-owned field has to be listed here by hand, so each
+                // new one is a chance to silently drop something on undo. A star that
+                // vanished when you undid a delete would be a quiet, unreported loss.
+                favorite: deleted.favorite,
               })
               .then((restored) =>
                 setState((s) =>
@@ -150,6 +190,10 @@ export default function Contacts() {
         </header>
 
         <div className="overflow-hidden rounded-[14px] border border-[var(--hairline)] bg-[var(--plate)]">
+          {state.status === "ready" && contacts.length > 0 && (
+            <SummaryBand summary={summary} view={view} onChange={setView} />
+          )}
+
           {(state.status === "ready" && contacts.length > 0) ||
           state.status === "loading" ? (
             <ViewControls
@@ -200,7 +244,9 @@ export default function Contacts() {
                 variant="ghost"
                 size="sm"
                 className="mt-2"
-                onClick={() => setView({ ...view, q: "", priority: "all" })}
+                onClick={() =>
+                  setView({ ...view, q: "", priority: "all", favorite: false })
+                }
               >
                 Clear filters
               </Button>
@@ -217,23 +263,17 @@ export default function Contacts() {
                   setFormOpen(true);
                 }}
                 onRemove={setRemoving}
+                onToggleFavorite={(c) => void toggleFavorite(c)}
               />
             ))}
 
           {state.status === "ready" && contacts.length > 0 && (
+            /* The band above carries the totals now, so the footer keeps only the
+               one number that is about the current view rather than the roster. */
             <p className="px-5 py-3 text-[0.6875rem] text-[var(--ink-faint)]">
               {isFiltered
-                ? `Showing ${visible.length} of ${contacts.length}`
-                : `${contacts.length} ${contacts.length === 1 ? "person" : "people"}`}
-              {highCount > 0 && ` · ${highCount} high`}
-              {/* State only. The sync itself runs locally, because the vault lives on
-                  a laptop and this app does not — see the README. */}
-              {wikiCount > 0 && (
-                <>
-                  {` · ${wikiCount} from your wiki`}
-                  {lastSynced && ` · synced ${relativeTime(lastSynced)}`}
-                </>
-              )}
+                ? `Showing ${summary.shown} of ${summary.total}`
+                : `${summary.total} ${summary.total === 1 ? "person" : "people"}`}
             </p>
           )}
         </div>
@@ -292,16 +332,6 @@ export default function Contacts() {
       />
     </main>
   );
-}
-
-/** "2 hours ago", without pulling in a date library for one line. */
-function relativeTime(iso: string): string {
-  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000);
-  if (minutes < 1) return "just now";
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.round(hours / 24)}d ago`;
 }
 
 /** Skeletons carry the geometry of a real row so nothing reflows when data lands. */

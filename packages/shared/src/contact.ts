@@ -41,6 +41,10 @@ const optionalText = (max: number, label: string) =>
  * a `.default()` survives `.partial()` and materialises in the parsed output, so an
  * empty `{}` patch would parse to `{ priority: "medium" }` and silently pass an
  * "at least one field" check while quietly rewriting the row's priority.
+ *
+ * `favorite` is the same trap's second candidate — an empty patch that materialised
+ * `favorite: false` would un-star a row nobody touched — so its default also lives on
+ * `contactInputSchema` alone. Every future defaulted field belongs there, not here.
  */
 const contactFields = {
   name: z
@@ -55,11 +59,13 @@ const contactFields = {
   priority: z.enum(PRIORITIES, {
     error: "Priority must be high, medium, or low.",
   }),
+  favorite: z.boolean({ error: "Favorite must be true or false." }),
 };
 
 export const contactInputSchema = z.object({
   ...contactFields,
   priority: contactFields.priority.default("medium"),
+  favorite: contactFields.favorite.default(false),
 });
 
 /** Edits send only what changed; at least one field must actually be present. */
@@ -85,6 +91,8 @@ export interface Contact {
   bio: string | null;
   notes: string | null;
   priority: Priority;
+  /** Operator-layer, like `notes` and `priority`. Sync can never write it. */
+  favorite: boolean;
   created_at: string;
   updated_at: string;
 

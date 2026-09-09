@@ -19,7 +19,7 @@ Frontend   React 19 + Vite + TypeScript + Tailwind v4      Vercel (project A)
 Backend    Express 5 + TypeScript                          Vercel (project B)
 Database   Neon Postgres, RLS on the contacts table
 Auth       Neon Managed Better Auth (Ed25519 JWT)
-Tests      143 automated (121 hermetic + 22 live)
+Tests      188 automated (163 hermetic + 25 live)
 ```
 
 ---
@@ -87,12 +87,28 @@ a filtered table survives a refresh and can be linked.
 
 ![Filtered view](docs/screenshots/09-filtered-url-state.png)
 
+**Starring someone**, and the summary band. The star sits in the row's left gutter and
+stays lit at rest, because whether someone is starred is something you read off the list
+rather than something you do to it; Edit and Remove stay hidden until hover, because they
+are actions. The counts above the table are each a control for the filter they describe,
+so a number you can read is also a way into the list.
+
+![Starred contacts and the summary band](docs/screenshots/13-favorites.png)
+
+Every figure in that band counts the whole roster, never the filtered view; only
+"Showing N of M" in the footer moves as you filter. A band that drifted while you typed
+would look entirely reasonable and be wrong, so the split is a function signature rather
+than a convention, and `apps/web/tests/summary.test.ts` fails 3 assertions if the two are
+swapped.
+
 ---
 
 ## Features
 
 - Email sign-up, sign-in, and sign-out via Neon Managed Better Auth
 - A private contact list per user: name, company, role, where you met, notes, priority
+- Starred contacts, with a one-click optimistic toggle and a summary band that filters
+- Search across every text field, priority and starred filters, four sorts, all in the URL
 - Create, view, edit, delete, and undo a delete; everything persists in Neon Postgres
 - Sort by name, company, priority, or recently added
 - Filter by priority and search across every text field
@@ -195,6 +211,7 @@ created by clicking in a console, so every policy is reviewable in a diff.
 | `met_where` | `text` | nullable, ≤ 200 | "where you met" |
 | `notes` | `text` | nullable, ≤ 10000 | |
 | `priority` | `text` | `not null`, `default 'medium'` | `check (priority in ('high','medium','low'))` |
+| `favorite` | `boolean` | `not null`, `default false` | Migration 004. No CHECK: `boolean` already refuses everything else, so the type is the constraint |
 | `created_at` | `timestamptz` | `not null`, `default now()` | |
 | `updated_at` | `timestamptz` | `not null`, `default now()` | Maintained by a trigger, so a direct API caller cannot backdate it |
 
@@ -211,7 +228,13 @@ ever run:
 | `wiki_synced_at` | `timestamptz` | nullable | When sync last wrote. Also what the wiki-layer trigger keys on |
 
 Migration 003 also drops `operator_set` (see [Two layers](#two-layers-so-there-is-nothing-to-arbitrate))
-and adds the `reject_wiki_field_edit()` trigger.
+and adds the `reject_wiki_field_edit()` trigger. Migration 004 adds `favorite` and needs
+no trigger change, because the trigger guards the wiki layer and `favorite` is not in it.
+
+004 is also the reverse of 003's deployment hazard. A migration that DROPS a column takes
+the live API down until PostgREST's schema cache is refreshed, so it deploys code first;
+an ADD is invisible to the running code and unusable by the new code until that cache
+reloads, so it goes **migrate → `neon data-api refresh-schema` → deploy**.
 
 The migration ledger deliberately lives in a separate `strada_meta` schema. Enabling the
 Data API installs `ALTER DEFAULT PRIVILEGES ... GRANT ... TO authenticated`, so **every**
@@ -331,7 +354,7 @@ npm install
 cp .env.example .env.local     # then fill in real values
 
 npm run migrate                # applies db/migrations/*.sql
-npm test                       # 121 tests, no credentials needed
+npm test                       # 163 tests, no credentials needed
 
 npm run dev:api                # http://localhost:3001
 npm run dev:web                # http://localhost:5177
@@ -388,8 +411,8 @@ no server-side cookie session to sign.
 ## Tests
 
 ```bash
-npm test           # 121 hermetic tests: no credentials, no network, no database
-npm run test:rls   # 22 live tests: the privacy proof and the wiki-layer lock
+npm test           # 163 hermetic tests: no credentials, no network, no database
+npm run test:rls   # 25 live tests: the privacy proof and the wiki-layer lock
 ```
 
 **`npm test` needs no configuration**, so it runs immediately after a clone. It covers:
@@ -491,7 +514,7 @@ $ npm run test:rls
  ✓ An unauthenticated caller reaches nothing > the Data API refuses a forged token 28ms
 
  Test Files  2 passed (2)
-      Tests  22 passed (22)
+      Tests  25 passed (25)
 ```
 
 Two accounts sign in for real and the assertions run over HTTP against the **deployed**
@@ -507,7 +530,7 @@ Data API. Three design choices make this proof mean something:
 3. **It was proven able to fail.** RLS was deliberately disabled on a throwaway branch
    and the suite re-run: **8 of the 12 assertions failed.** RLS was restored and it went
    green again. The same treatment was given to the wiki-layer trigger: dropped, suite
-   re-run, **6 of its 10 assertions failed**. A guard that works produces no event, so a
+   re-run, **6 of its 13 assertions failed**. A guard that works produces no event, so a
    passing suite is not by itself evidence that the test is attached to anything.
 
 That third check corrected an assumption in the design. The positive control ("A can read
@@ -526,8 +549,8 @@ checking that a suite fails rather than trusting that it passes.
 ```console
 $ npm test
 
- Test Files  6 passed (6)
-      Tests  121 passed (121)
+ Test Files  9 passed (9)
+      Tests  163 passed (163)
 ```
 
 Full output: [`docs/test-output-unit.txt`](docs/test-output-unit.txt) ·
@@ -674,12 +697,21 @@ A contact that came from the wiki has two halves, and each has exactly one write
 | Layer | Fields | Written by | Read-only to |
 |---|---|---|---|
 | Wiki | `name`, `company`, `role`, `met_where`, `bio` | sync, every run | the app |
-| Yours | `notes`, `priority` | the app | sync, always |
+| Yours | `notes`, `priority`, `favorite` | the app | sync, always |
 
 `priority` is seeded once when sync first creates the contact and never asserted again.
 It is a judgement about a relationship, not a fact about a person, and the extraction is
 measurably weak at it (see the finding below), so the wiki gets a first guess and you
 keep the decision.
+
+`favorite` (migration 004) is not seeded even once. A priority has to exist the moment a
+row is born, so a first guess beats defaulting everyone alike; a star does not. It is
+something you did, not an attribute of a person a page could report, so `false` is the
+honest birth state and sync never touches it again. This membership is structural rather
+than remembered: `favorite` appears in neither `WIKI_OWNED_FIELDS` nor `SEEDED_ON_CREATE`,
+so the merge planner has no branch that could emit it. Moving it into the wiki layer
+fails 10 assertions across `packages/shared` and `apps/api` before it reaches the
+database at all.
 
 A hand-made contact has no wiki layer at all: every field is yours, and the CRUD
 behaviour is exactly what it was before any of this existed.
