@@ -115,7 +115,7 @@ swapped.
 - Sort, filter, and search are held in the URL, so a filtered view survives a refresh
 - Priority accepts only `high`, `medium`, or `low`, enforced by a database constraint
 - Distinct loading, empty, filtered-to-nothing, error, and success states
-- Responsive from 375px up ([evidence](#the-ui-works-on-a-phone)) and a dark theme that follows the system ([evidence](#the-theme-follows-the-system))
+- Responsive from 375px up ([evidence](#the-ui-works-on-a-phone)) and a Light / Dark / System theme control ([evidence](#light-dark-or-follow-the-system))
 
 ---
 
@@ -502,13 +502,20 @@ That path is why the star is reachable here at all. It was hover-only until this
 which made starring a contact impossible on a phone, and its tap target is now 44 by 44
 around a 16px mark, because the visible star is smaller than a thumb.
 
-### The theme follows the system
+### Light, dark, or follow the system
 
-![Dark theme](docs/screenshots/18-dark-theme.png)
+![The dark theme, with the control in the header](docs/screenshots/18-dark-theme.png)
 
-One palette of custom properties, swapped under `prefers-color-scheme`. Every colour in
-the app reads from those properties and no component uses a `dark:` utility, so which
-block wins is the whole theme and there is no second source of truth to drift.
+Light, Dark, or System, in the header. System is the default and a real third state
+rather than the absence of a choice, because following the machine is what most people
+want and a two-way switch cannot say it.
+
+One palette of custom properties under a single `:root.dark` block. Every colour in the
+app reads from those properties and no component uses a `dark:` utility, so which block
+wins is the whole theme. A class rather than a media query, because a manual choice has
+to be able to beat the system and CSS offers no way to write one token list serving both
+without repeating it; `resolveTheme` in `apps/web/src/lib/theme.ts` decides instead, and
+the CSS only renders the decision.
 
 The accents are re-lit rather than inherited, because a colour darkened to clear AA on
 white disappears against a dark plate. Checked rather than assumed, every text pair
@@ -517,10 +524,18 @@ and the invalid red 5.7:1. The one value below threshold is `--ghost` at 2.3:1, 
 the dissolving phantom-row text in the empty state, `aria-hidden` decoration that is
 meant to sit under the floor.
 
-This was dead CSS until now. The palette was written against a `.dark` class that nothing
-ever added, so the app rendered light even with the system set to dark. There is
-deliberately no manual toggle: adding one means adding a class that overrides the media
-query, and the tokens would then be stated twice.
+This was dead CSS until recently. The palette was written against a `.dark` class that
+nothing ever added, so the app rendered light even with the system set to dark.
+
+The class is set by a pre-paint script in `index.html`, not by React: applying it after
+hydration flashes the wrong theme on every load. That script is a deliberate second copy
+of one small rule, on the same reasoning as the Zod limits and the CHECK constraints, and
+the two have to change together.
+
+Four behaviours, each verified in a browser rather than inferred from the CSS, which is
+what missed the dead palette in the first place: System follows the OS; an explicit
+choice overrides it; the choice survives a reload; and with System selected, changing the
+OS appearance repaints immediately with no reload.
 
 ### User A cannot see or change User B's contacts
 

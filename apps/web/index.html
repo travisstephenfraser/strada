@@ -4,6 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+    <!--
+      Sets the theme class before the first paint.
+
+      This has to run here, blocking, ahead of the stylesheet and the app: resolving the
+      theme after React mounts means every load renders light for a frame and then snaps,
+      which is worse than having no dark theme at all.
+
+      It is a deliberate second copy of `resolveTheme` from src/lib/theme.ts, kept to one
+      line because that is the whole rule: an explicit stored choice wins, anything else
+      follows the system. The two must change together. Wrapped in try/catch because
+      Safari in private mode throws on localStorage access, and a theme is never worth a
+      blank page.
+    -->
+    <script>
+      try {
+        var c = localStorage.getItem("strada-theme");
+        var dark =
+          c === "dark" ||
+          (c !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+      } catch (e) {}
+    </script>
     <title>Strada</title>
     <meta
       name="description"

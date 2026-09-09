@@ -2,7 +2,7 @@
 @import "@fontsource-variable/newsreader";
 @import "@fontsource-variable/public-sans";
 
-@custom-variant dark (@media (prefers-color-scheme: dark));
+@custom-variant dark (&:is(.dark *));
 
 /*
   Strada — a table, not an inbox.
@@ -74,45 +74,42 @@
 }
 
 /*
-  The dark palette, applied from the system preference.
+  The dark palette. Stated once, here.
 
-  This lived in a `.dark` class that nothing ever added, so it was unreachable: with the
-  browser reporting prefers-color-scheme dark the app still rendered light, and the
-  README claimed a theme that did not exist. The <meta name="color-scheme"> in index.html
-  has always advertised both, which is what native controls and scrollbars read.
+  A class rather than a media query, because the toggle has to be able to override the
+  system and CSS offers no way to write one token list that serves both cases without
+  repeating it. So `resolveTheme` in lib/theme.ts decides and this block only renders the
+  decision, which keeps these thirty-odd values single-source.
 
-  There is deliberately no manual toggle and therefore no second source of truth. Every
-  colour in this app comes from these custom properties and no component uses a `dark:`
-  utility, so which block wins is the entire theme. Adding a toggle means adding a class
-  that overrides this, and the tokens would then be stated twice.
+  Nothing sets this class from React. The pre-paint script in index.html sets it before
+  the first paint, because doing it after hydration flashes the wrong theme on every
+  load. That script is a deliberate second copy of one small rule; see lib/theme.ts.
 */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --fog: #0b1a23;
-    --plate: #112a37;
-    --sunken: #0e222d;
-    --hairline: rgb(255 255 255 / 0.1);
-    --hairline-strong: rgb(255 255 255 / 0.18);
-    --ink: #e6edf2;
-    --ink-soft: #9fb0bd;
-    --ink-faint: #8ea1b0;
+:root.dark {
+  --fog: #0b1a23;
+  --plate: #112a37;
+  --sunken: #0e222d;
+  --hairline: rgb(255 255 255 / 0.1);
+  --hairline-strong: rgb(255 255 255 / 0.18);
+  --ink: #e6edf2;
+  --ink-soft: #9fb0bd;
+  --ink-faint: #8ea1b0;
 
-    /* Both accents are re-lit rather than inherited: a colour darkened to clear AA in
-       light mode disappears against a dark plate. */
-    --bay: #6fb9d6;
-    --bay-mid: #93cde3;
-    --brass: #e8bd5c;
-    --brass-wash: rgb(232 189 92 / 0.14);
-    --brass-ink: #e8bd5c;
+  /* Both accents are re-lit rather than inherited: a colour darkened to clear AA in
+     light mode disappears against a dark plate. */
+  --bay: #6fb9d6;
+  --bay-mid: #93cde3;
+  --brass: #e8bd5c;
+  --brass-wash: rgb(232 189 92 / 0.14);
+  --brass-ink: #e8bd5c;
 
-    --ok: #5fbf9a;
-    --invalid: #ef8079;
-    --invalid-wash: rgb(239 128 121 / 0.12);
-    --ghost: #4a6070;
+  --ok: #5fbf9a;
+  --invalid: #ef8079;
+  --invalid-wash: rgb(239 128 121 / 0.12);
+  --ghost: #4a6070;
 
-    --primary-foreground: #0b1a23;
-    --destructive-foreground: #0b1a23;
-  }
+  --primary-foreground: #0b1a23;
+  --destructive-foreground: #0b1a23;
 }
 
 @theme inline {

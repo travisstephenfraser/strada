@@ -11,6 +11,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { ContactRow } from "@/components/ContactRow";
 import { EmptyTable } from "@/components/EmptyTable";
 import { SummaryBand } from "@/components/SummaryBand";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { ViewControls } from "@/components/ViewControls";
 
 type LoadState =
@@ -173,6 +174,7 @@ export default function Contacts() {
             <span className="hidden text-[0.8125rem] text-[var(--ink-soft)] sm:inline">
               {session?.user?.email}
             </span>
+            <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={() => void authClient.signOut()}>
               Sign out
             </Button>
