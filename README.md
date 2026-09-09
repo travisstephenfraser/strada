@@ -115,7 +115,7 @@ swapped.
 - Sort, filter, and search are held in the URL, so a filtered view survives a refresh
 - Priority accepts only `high`, `medium`, or `low`, enforced by a database constraint
 - Distinct loading, empty, filtered-to-nothing, error, and success states
-- Responsive from 375px up, verified at 375 by 812 with touch ([evidence](#the-ui-works-on-a-phone))
+- Responsive from 375px up ([evidence](#the-ui-works-on-a-phone)) and a dark theme that follows the system ([evidence](#the-theme-follows-the-system))
 
 ---
 
@@ -501,6 +501,26 @@ row is also what reveals its actions and its star:
 That path is why the star is reachable here at all. It was hover-only until this pass,
 which made starring a contact impossible on a phone, and its tap target is now 44 by 44
 around a 16px mark, because the visible star is smaller than a thumb.
+
+### The theme follows the system
+
+![Dark theme](docs/screenshots/18-dark-theme.png)
+
+One palette of custom properties, swapped under `prefers-color-scheme`. Every colour in
+the app reads from those properties and no component uses a `dark:` utility, so which
+block wins is the whole theme and there is no second source of truth to drift.
+
+The accents are re-lit rather than inherited, because a colour darkened to clear AA on
+white disappears against a dark plate. Checked rather than assumed, every text pair
+clears AA on the dark plate: body ink 12.6:1, the faint meta line 5.6:1, brass 8.4:1,
+and the invalid red 5.7:1. The one value below threshold is `--ghost` at 2.3:1, which is
+the dissolving phantom-row text in the empty state, `aria-hidden` decoration that is
+meant to sit under the floor.
+
+This was dead CSS until now. The palette was written against a `.dark` class that nothing
+ever added, so the app rendered light even with the system set to dark. There is
+deliberately no manual toggle: adding one means adding a class that overrides the media
+query, and the tokens would then be stated twice.
 
 ### User A cannot see or change User B's contacts
 
