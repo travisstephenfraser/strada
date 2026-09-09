@@ -150,9 +150,18 @@ export function ContactRow({
           }
           onClick={() => onToggleFavorite(contact)}
           className={cn(
-            "absolute top-3.5 left-5 rounded p-0.5 transition-opacity duration-[140ms]",
+            // 44x44 of tappable area around a 16px mark. The padding is what makes the
+            // target, and top/left are offset to keep the star drawn exactly where it
+            // was: p-3.5 + size-4 puts its centre back at (30, 24). At the old p-0.5
+            // the target was 20x20, under even WCAG 2.2's 24px minimum, on a screen
+            // whose whole point is being usable with a thumb.
+            "absolute top-0.5 left-2 rounded p-3.5 transition-opacity duration-[140ms]",
             "focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ring)]",
-            contact.favorite
+            // `open` is not decoration here, it is the touch path. A phone has no
+            // hover, so without it an unset star is invisible and unreachable and
+            // nobody can star anyone on a phone at all. Tapping the row reveals it,
+            // exactly as it reveals Edit and Remove below.
+            contact.favorite || open
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100 group-focus-within:opacity-100",
           )}

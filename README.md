@@ -115,7 +115,7 @@ swapped.
 - Sort, filter, and search are held in the URL, so a filtered view survives a refresh
 - Priority accepts only `high`, `medium`, or `low`, enforced by a database constraint
 - Distinct loading, empty, filtered-to-nothing, error, and success states
-- Responsive from 375px up; light and dark themes
+- Responsive from 375px up, verified at 375 by 812 with touch ([evidence](#the-ui-works-on-a-phone))
 
 ---
 
@@ -479,6 +479,28 @@ $ curl -sS -X POST https://strada-api-dusky.vercel.app/api/contacts \
 
 And a `priority` that somehow reached the database would still be refused by the
 `contacts_priority_valid` constraint.
+
+### The UI works on a phone
+
+| Sign in | The list | Adding someone |
+|---|---|---|
+| ![Mobile sign in](docs/screenshots/14-mobile-sign-in.png) | ![Mobile list](docs/screenshots/15-mobile-list.png) | ![Mobile form](docs/screenshots/17-mobile-form.png) |
+
+Shot at 375 by 812 with touch emulation, the narrowest phone worth supporting. The
+summary band and the control line wrap onto a second row rather than scrolling, the
+form's two-column company and role row collapses to one, and the dialog is capped at
+`100dvh - 2rem` so a tall form scrolls inside itself instead of off the screen. Measured
+rather than eyeballed: `document.scrollWidth` equals the viewport on every screen here,
+so the page never scrolls sideways.
+
+Tapping a row is the whole touch story. A phone has no hover, so the tap that expands a
+row is also what reveals its actions and its star:
+
+![A row expanded on mobile](docs/screenshots/16-mobile-expanded.png)
+
+That path is why the star is reachable here at all. It was hover-only until this pass,
+which made starring a contact impossible on a phone, and its tap target is now 44 by 44
+around a 16px mark, because the visible star is smaller than a thumb.
 
 ### User A cannot see or change User B's contacts
 
