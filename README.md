@@ -11,8 +11,8 @@ someone, write down where you met and what you want to talk about next, and the 
 still there being pleasant when you come back. Every contact is private to its owner, and
 that privacy is enforced by Postgres row-level security rather than by application code.
 
-**Live app: <https://strada-web-beta.vercel.app>**
-API: <https://strada-api-dusky.vercel.app/health>
+The hosted app is no longer online. To run it yourself, see [Local setup](#local-setup); the
+[screenshots](docs/screenshots) show it working.
 
 ```
 Frontend   React 19 + Vite + TypeScript + Tailwind v4      Vercel (project A)
@@ -439,9 +439,10 @@ as a pass. Run without credentials it **exits 1** with a message naming what is 
 
 ## Grading evidence
 
-### The app is live at a public URL
+### The app was live at a public URL
 
-<https://strada-web-beta.vercel.app>
+It was hosted on Vercel for the assignment and has since been taken offline. The evidence below
+was recorded against that deployment.
 
 ### A user can sign in and sign out
 
