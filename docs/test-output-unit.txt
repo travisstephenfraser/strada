@@ -1,4 +1,3 @@
-
 > strada@1.0.0 test
 > npm run build:shared && vitest run --config vitest.config.mts --reporter=verbose
 
@@ -18,25 +17,14 @@
  ✓ apps/api/tests/secrets.invariant.test.ts > the deployed API holds no privileged database credential > never references PGPASSWORD 0ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the deployed API holds no privileged database credential > never references postgresql:// 0ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the deployed API holds no privileged database credential > never references postgres:// 0ms
- ✓ apps/api/tests/secrets.invariant.test.ts > the deployed API holds no privileged database credential > does not depend on a Postgres driver 0ms
+ ✓ apps/api/tests/secrets.invariant.test.ts > the deployed API holds no privileged database credential > does not depend on a Postgres driver 1ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > finds web source files to check 0ms
- ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > never references the server-only variable DATABASE_URL 2ms
+ ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > never references the server-only variable DATABASE_URL 1ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > never references the server-only variable NEON_AUTH_BASE_URL 1ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > never references the server-only variable NEON_DATA_API_URL 1ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > never references the server-only variable NEON_AUTH_COOKIE_SECRET 1ms
  ✓ apps/api/tests/secrets.invariant.test.ts > the browser bundle cannot receive a server-only value > exposes only the two public prefixes to client code 0ms
  ✓ apps/api/tests/secrets.invariant.test.ts > no environment file is tracked in git > commits .env.example and nothing else 0ms
- ✓ apps/web/tests/view.test.ts > the favorites filter > shows everyone when the filter is off 6ms
- ✓ apps/web/tests/view.test.ts > the favorites filter > shows only starred people when the filter is on 0ms
- ✓ apps/web/tests/view.test.ts > the favorites filter > combines with search rather than replacing it 0ms
- ✓ apps/web/tests/view.test.ts > the favorites filter > combines with the priority filter 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > reads the favorites filter back off a query string 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > defaults the favorites filter to off 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > writes nothing for a default view, so a clean URL stays clean 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > writes the favorites filter only when it is on 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: '', priority: 'all', sort: 'name', favorite: true } 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: 'rosa', priority: 'high', sort: 'recent', favorite: true } 0ms
- ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: '  padded  ', priority: 'all', sort: 'name', favorite: true } 0ms
  ✓ apps/web/tests/summary.test.ts > summarize counts each class independently > counts everyone 1ms
  ✓ apps/web/tests/summary.test.ts > summarize counts each class independently > counts high priority 0ms
  ✓ apps/web/tests/summary.test.ts > summarize counts each class independently > counts favorites 0ms
@@ -48,36 +36,29 @@
  ✓ apps/web/tests/summary.test.ts > the band counts the roster, not the filtered view > reports the filtered count separately, and only there 0ms
  ✓ apps/web/tests/summary.test.ts > the band counts the roster, not the filtered view > lowers shown but never total as the view narrows 0ms
  ✓ apps/web/tests/summary.test.ts > the band counts the roster, not the filtered view > refuses a visible list that is not drawn from the roster 0ms
- ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > shares no field between the wiki layer and the operator layer 1ms
- ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > seeds only fields the operator owns 0ms
- ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > puts favorite in the operator layer 0ms
- ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > does not seed favorite, unlike priority 0ms
- ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > creates when no contact carries that slug 0ms
- ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > seeds priority once, so a new contact is not born without one 0ms
- ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > never writes notes: that column belongs to the operator from the start 0ms
- ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > never writes favorite, even when the wiki record carries one 0ms
- ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > writes only wiki-owned fields, the seed, and the slug 0ms
- ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > refreshes a wiki field the operator edited in the app anyway 0ms
- ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > never writes priority on update, however far it has drifted 0ms
- ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > never writes notes, however far they have drifted 0ms
- ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > keeps notes out of the update body even when wiki fields do change 0ms
- ✓ packages/shared/tests/sync.test.ts > only real differences count > reports unchanged when every wiki field already matches 0ms
- ✓ packages/shared/tests/sync.test.ts > only real differences count > treats null vs absent as the same value 0ms
- ✓ packages/shared/tests/sync.test.ts > only real differences count > treats null vs empty string as the same value 0ms
- ✓ packages/shared/tests/sync.test.ts > only real differences count > treats untrimmed vs trimmed as the same value 0ms
- ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > is idempotent: applying a plan makes the next plan all-unchanged 0ms
- ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > stays unchanged after the operator edits their own layer 0ms
- ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > reports a contact whose wiki page vanished, and never deletes it 0ms
- ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > ignores hand-made contacts that carry no slug 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts high 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts medium 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts low 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 'urgent' so a model cannot invent a value the database refuses 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 'HIGH' so a model cannot invent a value the database refuses 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects '' so a model cannot invent a value the database refuses 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects null so a model cannot invent a value the database refuses 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 3 so a model cannot invent a value the database refuses 0ms
- ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects undefined so a model cannot invent a value the database refuses 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > follows the system when the choice is system 1ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > overrides the system when the choice is explicit 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > treats a missing choice as system, so a first visit follows the OS 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value 'Dark' 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value '' 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value 'auto' 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value 'true' 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value '{}' 0ms
+ ✓ apps/web/tests/theme.test.ts > resolveTheme > falls back to system on the unrecognised stored value 'null' 0ms
+ ✓ apps/web/tests/theme.test.ts > readChoice > returns the three valid choices unchanged 0ms
+ ✓ apps/web/tests/theme.test.ts > readChoice > normalises anything else to system 0ms
+ ✓ apps/web/tests/theme.test.ts > readChoice > names the key the pre-paint script in index.html also reads 0ms
+ ✓ apps/web/tests/view.test.ts > the favorites filter > shows everyone when the filter is off 6ms
+ ✓ apps/web/tests/view.test.ts > the favorites filter > shows only starred people when the filter is on 0ms
+ ✓ apps/web/tests/view.test.ts > the favorites filter > combines with search rather than replacing it 0ms
+ ✓ apps/web/tests/view.test.ts > the favorites filter > combines with the priority filter 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > reads the favorites filter back off a query string 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > defaults the favorites filter to off 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > writes nothing for a default view, so a clean URL stays clean 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > writes the favorites filter only when it is on 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: '', priority: 'all', sort: 'name', favorite: true } 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: 'rosa', priority: 'high', sort: 'recent', favorite: true } 0ms
+ ✓ apps/web/tests/view.test.ts > the view round-trips through the URL > survives a write/read round trip: { q: '  padded  ', priority: 'all', sort: 'name', favorite: true } 0ms
  ✓ packages/shared/tests/contact.test.ts > contactInputSchema — the validation contract > accepts a complete contact 1ms
  ✓ packages/shared/tests/contact.test.ts > contactInputSchema — the validation contract > accepts a name alone and defaults priority to medium 0ms
  ✓ packages/shared/tests/contact.test.ts > contactInputSchema — the validation contract > rejects invalid names > rejects an empty name 0ms
@@ -109,6 +90,36 @@
  ✓ packages/shared/tests/contact.test.ts > contactPatchSchema > does not materialise favorite on an empty patch 0ms
  ✓ packages/shared/tests/contact.test.ts > contactPatchSchema > does not materialise favorite on an unrelated single-field edit 0ms
  ✓ packages/shared/tests/contact.test.ts > stripServerOwnedFields > removes every field the client may not set 0ms
+ ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > shares no field between the wiki layer and the operator layer 1ms
+ ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > seeds only fields the operator owns 0ms
+ ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > puts favorite in the operator layer 0ms
+ ✓ packages/shared/tests/sync.test.ts > the two layers are disjoint and complete > does not seed favorite, unlike priority 0ms
+ ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > creates when no contact carries that slug 0ms
+ ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > seeds priority once, so a new contact is not born without one 0ms
+ ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > never writes notes: that column belongs to the operator from the start 0ms
+ ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > never writes favorite, even when the wiki record carries one 0ms
+ ✓ packages/shared/tests/sync.test.ts > creating a contact from a wiki page > writes only wiki-owned fields, the seed, and the slug 0ms
+ ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > refreshes a wiki field the operator edited in the app anyway 0ms
+ ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > never writes priority on update, however far it has drifted 0ms
+ ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > never writes notes, however far they have drifted 0ms
+ ✓ packages/shared/tests/sync.test.ts > the operator layer is untouchable on update > keeps notes out of the update body even when wiki fields do change 0ms
+ ✓ packages/shared/tests/sync.test.ts > only real differences count > reports unchanged when every wiki field already matches 0ms
+ ✓ packages/shared/tests/sync.test.ts > only real differences count > treats null vs absent as the same value 0ms
+ ✓ packages/shared/tests/sync.test.ts > only real differences count > treats null vs empty string as the same value 0ms
+ ✓ packages/shared/tests/sync.test.ts > only real differences count > treats untrimmed vs trimmed as the same value 0ms
+ ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > is idempotent: applying a plan makes the next plan all-unchanged 0ms
+ ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > stays unchanged after the operator edits their own layer 0ms
+ ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > reports a contact whose wiki page vanished, and never deletes it 0ms
+ ✓ packages/shared/tests/sync.test.ts > planSync over a whole run > ignores hand-made contacts that carry no slug 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts high 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts medium 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > accepts low 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 'urgent' so a model cannot invent a value the database refuses 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 'HIGH' so a model cannot invent a value the database refuses 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects '' so a model cannot invent a value the database refuses 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects null so a model cannot invent a value the database refuses 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects 3 so a model cannot invent a value the database refuses 0ms
+ ✓ packages/shared/tests/sync.test.ts > asPriority guards the one validation contract > rejects undefined so a model cannot invent a value the database refuses 0ms
  ✓ apps/web/tests/contact-form-draft.test.ts > the edit dialog preserves fields it does not show > carries an existing star into the draft 1ms
  ✓ apps/web/tests/contact-form-draft.test.ts > the edit dialog preserves fields it does not show > carries the absence of one too 0ms
  ✓ apps/web/tests/contact-form-draft.test.ts > the edit dialog preserves fields it does not show > starts a new contact unstarred 0ms
@@ -122,10 +133,10 @@
  ✓ apps/sync/tests/sync.test.ts > visibility rules > classifies [ 'visibility/internal' ] as internal 0ms
  ✓ apps/sync/tests/sync.test.ts > visibility rules > classifies [ 'person' ] as public 0ms
  ✓ apps/sync/tests/sync.test.ts > visibility rules > classifies [] as public 0ms
- ✓ apps/sync/tests/sync.test.ts > visibility rules > includes both pii and internal by default, since neither means 'not my contact' 1ms
+ ✓ apps/sync/tests/sync.test.ts > visibility rules > includes both pii and internal by default, since neither means 'not my contact' 0ms
  ✓ apps/sync/tests/sync.test.ts > visibility rules > names a reason for every exclusion, so none is silent 0ms
  ✓ apps/sync/tests/sync.test.ts > visibility rules > --exclude-pii and --exclude-internal each restore a stricter default 0ms
- ✓ apps/sync/tests/sync.test.ts > the model's output is untrusted input > accepts a well-formed extraction 9ms
+ ✓ apps/sync/tests/sync.test.ts > the model's output is untrusted input > accepts a well-formed extraction 10ms
  ✓ apps/sync/tests/sync.test.ts > the model's output is untrusted input > rejects a priority the database would refuse 1ms
  ✓ apps/sync/tests/sync.test.ts > the model's output is untrusted input > rejects output that is not JSON 0ms
  ✓ apps/sync/tests/sync.test.ts > the model's output is untrusted input > rejects a response missing required fields 0ms
@@ -135,7 +146,7 @@
  ✓ apps/sync/tests/sync.test.ts > mapping an extraction to a contact > turns empty strings into null rather than storing blanks 0ms
  ✓ apps/sync/tests/sync.test.ts > mapping an extraction to a contact > carries the slug so the contact stays linked to its page 0ms
  ✓ apps/sync/tests/sync.test.ts > the vault cannot leak into a public repository > finds files to check 0ms
- ✓ apps/sync/tests/sync.test.ts > the vault cannot leak into a public repository > never hardcodes a vault path 1ms
+ ✓ apps/sync/tests/sync.test.ts > the vault cannot leak into a public repository > never hardcodes a vault path 2ms
  ✓ apps/sync/tests/sync.test.ts > the vault cannot leak into a public repository > keeps the fixture vault fictional and labelled 0ms
  ✓ apps/sync/tests/sync.test.ts > the vault cannot leak into a public repository > is not deployable: no Vercel config references apps/sync 0ms
  ✓ apps/sync/tests/sync.test.ts > people who live on a folded page > finds person-bearing pages anywhere in the vault, not just entities/ 0ms
@@ -146,7 +157,7 @@
  ✓ apps/sync/tests/sync.test.ts > a sensitive page contributes a card, never a summary > keeps the bio for a page that is not sensitive 0ms
  ✓ apps/sync/tests/sync.test.ts > the vault owner is never a contact > skips a page marked type: self 0ms
  ✓ apps/sync/tests/sync.test.ts > the vault owner is never a contact > names the reason, so the omission is visible rather than silent 0ms
- ✓ apps/api/tests/sync.route.test.ts > POST /api/contacts/sync > requires a token 10ms
+ ✓ apps/api/tests/sync.route.test.ts > POST /api/contacts/sync > requires a token 11ms
  ✓ apps/api/tests/sync.route.test.ts > POST /api/contacts/sync > creates a contact for a new wiki record 8ms
  ✓ apps/api/tests/sync.route.test.ts > POST /api/contacts/sync > rejects a record whose priority the database would refuse, without writing 2ms
  ✓ apps/api/tests/sync.route.test.ts > POST /api/contacts/sync > writes nothing on a dry run but still reports what it would do 1ms
@@ -159,12 +170,12 @@
  ✓ apps/api/tests/sync.route.test.ts > the app cannot reach the wiki layer > refuses a changed wiki field with a 403 that names it, and writes nothing 1ms
  ✓ apps/api/tests/sync.route.test.ts > the app cannot reach the wiki layer > accepts an edit that only restates the wiki fields unchanged 1ms
  ✓ apps/api/tests/sync.route.test.ts > the app cannot reach the wiki layer > lets a hand-made contact change every field, since it has no wiki layer 1ms
- ✓ apps/api/tests/contacts.route.test.ts > authentication > rejects a request with no bearer token 9ms
+ ✓ apps/api/tests/contacts.route.test.ts > authentication > rejects a request with no bearer token 8ms
  ✓ apps/api/tests/contacts.route.test.ts > authentication > rejects a request with a bad bearer token 1ms
  ✓ apps/api/tests/contacts.route.test.ts > validation rejects before any upstream call > refuses an invalid priority with a 400 and never calls the database 4ms
  ✓ apps/api/tests/contacts.route.test.ts > validation rejects before any upstream call > refuses an empty name with a 400 and never calls the database 1ms
  ✓ apps/api/tests/contacts.route.test.ts > validation rejects before any upstream call > refuses a non-uuid id without calling the database 1ms
- ✓ apps/api/tests/contacts.route.test.ts > the client cannot shape the upstream request > ignores a client-supplied query string 7ms
+ ✓ apps/api/tests/contacts.route.test.ts > the client cannot shape the upstream request > ignores a client-supplied query string 6ms
  ✓ apps/api/tests/contacts.route.test.ts > the client cannot shape the upstream request > does not forward client headers such as Prefer or Accept-Profile 1ms
  ✓ apps/api/tests/contacts.route.test.ts > the client cannot shape the upstream request > replaces a client-supplied user_id with the verified subject 1ms
  ✓ apps/api/tests/contacts.route.test.ts > the client cannot shape the upstream request > strips a client-supplied id so the primary key cannot be probed 1ms
@@ -177,8 +188,8 @@
  ✓ apps/api/tests/contacts.route.test.ts > the wiki layer bounds what an edit may touch > still refuses a real change to a wiki-owned field 1ms
  ✓ apps/api/tests/contacts.route.test.ts > the wiki layer bounds what an edit may touch > allows an ordinary edit that restates wiki fields unchanged 1ms
 
- Test Files  9 passed (9)
-      Tests  163 passed (163)
-   Start at  21:36:53
-   Duration  212ms (transform 290ms, setup 0ms, import 562ms, tests 121ms, environment 0ms)
+ Test Files  10 passed (10)
+      Tests  175 passed (175)
+   Start at  21:08:34
+   Duration  211ms (transform 296ms, setup 0ms, import 616ms, tests 120ms, environment 0ms)
 

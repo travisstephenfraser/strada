@@ -19,7 +19,7 @@ Frontend   React 19 + Vite + TypeScript + Tailwind v4      Vercel (project A)
 Backend    Express 5 + TypeScript                          Vercel (project B)
 Database   Neon Postgres, RLS on the contacts table
 Auth       Neon Managed Better Auth (Ed25519 JWT)
-Tests      188 automated (163 hermetic + 25 live)
+Tests      200 automated (175 hermetic + 25 live)
 ```
 
 ---
@@ -354,7 +354,7 @@ npm install
 cp .env.example .env.local     # then fill in real values
 
 npm run migrate                # applies db/migrations/*.sql
-npm test                       # 163 tests, no credentials needed
+npm test                       # 175 tests, no credentials needed
 
 npm run dev:api                # http://localhost:3001
 npm run dev:web                # http://localhost:5177
@@ -411,7 +411,7 @@ no server-side cookie session to sign.
 ## Tests
 
 ```bash
-npm test           # 163 hermetic tests: no credentials, no network, no database
+npm test           # 175 hermetic tests: no credentials, no network, no database
 npm run test:rls   # 25 live tests: the privacy proof and the wiki-layer lock
 ```
 
@@ -607,8 +607,8 @@ checking that a suite fails rather than trusting that it passes.
 ```console
 $ npm test
 
- Test Files  9 passed (9)
-      Tests  163 passed (163)
+ Test Files  10 passed (10)
+      Tests  175 passed (175)
 ```
 
 Full output: [`docs/test-output-unit.txt`](docs/test-output-unit.txt) ·

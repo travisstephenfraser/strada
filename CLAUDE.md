@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-npm test                    # 163 hermetic tests. No credentials, no network, no database
+npm test                    # 175 hermetic tests. No credentials, no network, no database
 npm run test:rls            # 25 live tests. Needs two real accounts; FAILS (never skips) if unset
 npm run build               # workspaces, in order: shared -> web -> api
 npm run check:secrets       # run with the API's env loaded, or the value checks silently skip
